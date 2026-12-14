@@ -5,6 +5,16 @@
 
 ---
 
+## December 2026
+- Dec 14: Full-code audit with four parallel agents (capture, detection on real poses from 21 clips, metrics/results, end-to-end headless runs: 27 analyses on 12 clips, zero crashes or hangs). Found 23 issues, ranked into 3 batches. Report: claude/audit-2026-12-14.md in the project.
+- Dec 14: Batch 1, fix 1: reset MediaPipe's tracking state at the start of each capture pass. smoothLandmarks:false was NOT making frames independent; tracking from the previous frame shifted the address wrist by up to 0.06 of the frame width on identical frames, and a re-analysis started from wherever the last run ended. First tried a reset before EVERY frame: identical output, but reset() rebuilds the WebGL context, and after ~600 frames headless Chrome ran out of WebGL (shader compile failures, 3GB+ memory, killed). Caught in testing, switched to once per pass. Back-to-back runs now match within 0-2 frames (IMG_3086 identical, IMG_4087 top off by 2); full determinism needs the MediaPipe Tasks API IMAGE mode later.
+- Dec 14: Batch 1, fix 2: key-frame detection rework (IMG_3086 and IMG_3094 collapsed): top search stops only after a real rise, address baseline taken from the frames just before the takeaway, thresholds scaled by torso length, stillness threshold 10% to 5% of peak hand speed (late address on 3084/3087/3150), waggle guard. Stress suite: 16 failures to 1.
+- Dec 14: Batch 1, fix 3: score could show "NaN" after nudging impact back to the top. Impact now can't move to or before the top, and a missing metric scores 0 instead of poisoning the total.
+- Dec 14: Batch 1, fix 4: the fps check left a frame callback armed that could pause and seek the video in the middle of extraction or the next analysis. Single exit path, callback cancelled, position restored with an awaited seek.
+- Dec 14: Batch 1, fix 5: safeSeek no longer returns early while a seek is still pending (currentTime reports the target before the frame is on screen).
+- Dec 14: Batch 1, fix 6: 3 pose timeouts or failed sends in a row now stops the run as "pose-stalled" and rebuilds MediaPipe before the one silent retry, instead of grinding on for minutes.
+- Dec 14: Batch 1, fix 7: run token. A new upload or a video error cancels the running analysis cleanly (no retry, no second error popup).
+
 ## June 2026
 - Jun 1: Back from finals. Rebuilt 18-month plan (5 chapters, month-by-month timeline, metrics targets)
 - Jun 1: Created BUILD_LOG.md and backfilled full project history

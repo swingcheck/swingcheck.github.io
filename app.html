@@ -365,40 +365,38 @@ body {
     padding: 0 4px;
 }
 .club-selector {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x mandatory;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
 }
-.club-selector::-webkit-scrollbar { display: none; }
 .club-btn {
-    flex: 0 0 auto;
-    width: 72px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 12px 8px;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 4px 12px;
     background: var(--bg-card);
     border: 1.5px solid var(--border);
     border-radius: var(--r-md);
     font-family: var(--f-body);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.25s var(--ease);
-    scroll-snap-align: start;
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
 }
-.club-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; }
-.club-btn:active { transform: scale(0.95); }
+.club-btn svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.club-btn svg .head { fill: currentColor; fill-opacity: 0.08; }
+.club-btn svg .line { stroke-width: 0.8; stroke-opacity: 0.4; }
+.club-btn:hover { border-color: rgba(0,103,71,0.35); }
+.club-btn:active { transform: scale(0.97); }
 .club-btn.active {
     border-color: var(--green);
     color: var(--green);
     background: var(--green-pale);
-    transform: scale(1.05);
+    box-shadow: 0 0 0 3px rgba(0,103,71,0.10);
 }
 
 /* More Options Toggle */
@@ -585,38 +583,46 @@ body {
 .analyzing-content { text-align: center; padding: 40px 24px; }
 
 .swing-animation {
-    width: 120px;
-    height: 120px;
-    margin: 0 auto 32px;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 28px;
     position: relative;
 }
-.swing-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 3px solid var(--bg-elevated);
+.sa-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.sa-ring circle { fill: none; stroke-width: 3; }
+.sa-track { stroke: var(--bg-elevated); }
+.sa-progress {
+    stroke: var(--green);
+    stroke-linecap: round;
+    stroke-dasharray: 389.6;
+    stroke-dashoffset: 389.6;
+    transition: stroke-dashoffset 0.5s var(--ease);
 }
-.swing-ring-progress {
+.sa-orbit { position: absolute; inset: 0; animation: saOrbit 1.8s cubic-bezier(.45,.05,.35,1) infinite; }
+.sa-orbit svg { width: 100%; height: 100%; }
+.sa-tile {
     position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 3px solid var(--green);
-    clip-path: conic-gradient(from 0deg, black var(--progress, 0%), transparent 0%);
-    border-color: var(--green);
-    transition: clip-path 0.3s;
+    left: 50%; top: 50%;
+    width: 58px; height: 58px;
+    margin: -29px 0 0 -29px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #0a7a56, var(--green) 55%, #00553a);
+    box-shadow: 0 8px 22px rgba(0,103,71,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    animation: saBreathe 2.4s ease-in-out infinite;
 }
-.swing-figure {
-    position: absolute;
-    inset: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.sa-tile span {
+    font-family: var(--f-display);
+    font-size: 25px;
+    color: #fff;
+    letter-spacing: -1px;
+    line-height: 1;
+    transform: translateY(1px);
 }
-.swing-figure svg {
-    width: 48px;
-    height: 48px;
-    color: var(--green);
-    animation: swingMotion 2s ease-in-out infinite;
+@keyframes saOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes saBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) {
+    .sa-orbit, .sa-tile { animation: none; }
 }
 
 .analyzing-title {
@@ -2070,38 +2076,30 @@ body {
                     <span class="club-selector-label">Club Type</span>
                     <div class="club-selector">
                         <button class="club-btn active" data-club="driver" title="Driver">
-                            <svg viewBox="0 0 24 24" stroke-width="2">
-                                <circle cx="12" cy="5" r="3.5"/>
-                                <line x1="12" y1="8.5" x2="12" y2="22"/>
-                            </svg>
+                            <svg viewBox="0 0 24 24"><path d="M19 2.5 L15.2 13.6"/>
+ <path class="head" d="M15.2 13.6 C18.8 13.6 20.8 15.6 20.5 18.2 C20.2 20.8 17.4 21.8 13.2 21.7 C9 21.6 5.2 20.6 5.4 18.5 C5.6 16 9.8 13.6 15.2 13.6 Z"/></svg>
                             <span>Driver</span>
                         </button>
                         <button class="club-btn" data-club="wood" title="Fairway Wood">
-                            <svg viewBox="0 0 24 24" stroke-width="2">
-                                <ellipse cx="12" cy="5" rx="3" ry="2.5"/>
-                                <line x1="12" y1="7.5" x2="12" y2="22"/>
-                            </svg>
+                            <svg viewBox="0 0 24 24"><path d="M18.6 2.5 L15.4 15"/>
+ <path class="head" d="M15.4 15 C18.2 15 19.8 16.6 19.5 18.7 C19.2 20.8 16.9 21.7 13.6 21.6 C10.2 21.5 7.3 20.7 7.5 19 C7.7 16.9 11.2 15 15.4 15 Z"/></svg>
                             <span>Wood</span>
                         </button>
                         <button class="club-btn" data-club="hybrid" title="Hybrid">
-                            <svg viewBox="0 0 24 24" stroke-width="2">
-                                <ellipse cx="12" cy="5.5" rx="2.5" ry="2"/>
-                                <line x1="12" y1="7.5" x2="12" y2="22"/>
-                            </svg>
+                            <svg viewBox="0 0 24 24"><path d="M18.2 2.5 L15.6 16.2"/>
+ <path class="head" d="M15.6 16.2 C17.9 16.3 19.1 17.6 18.8 19.3 C18.5 21 16.7 21.6 14.1 21.6 C11.4 21.6 9.3 21 9.5 19.6 C9.7 17.8 12.4 16.1 15.6 16.2 Z"/></svg>
                             <span>Hybrid</span>
                         </button>
                         <button class="club-btn" data-club="iron" title="Iron">
-                            <svg viewBox="0 0 24 24" stroke-width="2">
-                                <path d="M9 3h6l-1 5h-4z" fill="currentColor"/>
-                                <line x1="12" y1="8" x2="12" y2="22"/>
-                            </svg>
+                            <svg viewBox="0 0 24 24"><path d="M17.8 2.5 L16.4 15.2"/>
+ <path class="head" d="M16.4 15.2 L17.2 20.6 C17.3 21.2 16.9 21.6 16.3 21.6 L9.2 21.6 C8.4 21.6 8 20.9 8.4 20.3 L10.3 17.7 C10.8 17 11.6 16.6 12.4 16.4 Z"/>
+ <path d="M10 19.6 L16.4 19.6" class="line"/></svg>
                             <span>Iron</span>
                         </button>
                         <button class="club-btn" data-club="wedge" title="Wedge">
-                            <svg viewBox="0 0 24 24" stroke-width="2">
-                                <path d="M8 3h7l-2 6h-4z" fill="currentColor"/>
-                                <line x1="12" y1="9" x2="12" y2="22"/>
-                            </svg>
+                            <svg viewBox="0 0 24 24"><path d="M17.8 2.5 L16.5 14"/>
+ <path class="head" d="M16.5 14 L17.3 20.6 C17.4 21.2 17 21.6 16.4 21.6 L10 21.6 C9.1 21.6 8.7 20.8 9.1 20.1 L11.3 15.6 C11.7 14.9 12.4 14.5 13.2 14.5 Z"/>
+ <path d="M11 17.6 L16.6 17.6 M10.1 19.6 L16.9 19.6" class="line"/></svg>
                             <span>Wedge</span>
                         </button>
                     </div>
@@ -2159,17 +2157,24 @@ body {
         <!-- SCREEN 2: ANALYZING -->
         <div class="screen analyzing-screen" id="analyzingScreen">
             <div class="analyzing-content">
-                <div class="swing-animation">
-                    <div class="swing-ring"></div>
-                    <div class="swing-ring-progress"></div>
-                    <div class="swing-figure">
-                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="32" cy="12" r="6"/>
-                            <path d="M32 18v20"/>
-                            <path d="M22 58l10-20 10 20"/>
-                            <path d="M32 28l16-10" stroke-linecap="round"/>
+                <div class="swing-animation" aria-hidden="true">
+                    <svg class="sa-ring" viewBox="0 0 140 140">
+                        <circle class="sa-track" cx="70" cy="70" r="62"/>
+                        <circle class="sa-progress" id="saProgress" cx="70" cy="70" r="62"/>
+                    </svg>
+                    <div class="sa-orbit">
+                        <svg viewBox="0 0 140 140">
+                            <defs>
+                                <linearGradient id="saTrail" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0" stop-color="#D4A843" stop-opacity="0"/>
+                                    <stop offset="1" stop-color="#D4A843" stop-opacity="0.9"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M22 70 A48 48 0 0 1 70 22" stroke="url(#saTrail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                            <circle cx="70" cy="22" r="4" fill="#D4A843"/>
                         </svg>
                     </div>
+                    <div class="sa-tile"><span>SC</span></div>
                 </div>
                 
                 <h2 class="analyzing-title">Analyzing...</h2>
@@ -3114,9 +3119,16 @@ body {
                 };
                 
                 this.initElements();
-                this.initEventListeners();
-                this.initGolferSelector();
+                try { this.initEventListeners(); } catch (e) { console.error('[init] event listeners failed:', e); }
+                try { this.initGolferSelector(); } catch (e) { console.error('[init] golfer selector failed:', e); }
                 this.initMediaPipe();
+            }
+
+            _on(id, event, handler, opts) {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(event, handler, opts);
+                else console.warn(`[init] element #${id} not found — listener skipped`);
+                return el;
             }
             
             initElements() {
@@ -3619,6 +3631,11 @@ body {
                     });
                     
                     this._mediapipeReady = true;
+                    // All analysis-path pose calls go through runPose(), serialized on this queue.
+                    this._poseQueue = Promise.resolve();
+                    // MediaPipe downloads + compiles its wasm/model lazily on the FIRST send().
+                    // Do that now, off the critical path, so analysis #1 isn't the cold one.
+                    setTimeout(() => this.warmUpPose(), 800);
                 } catch (e) {
                     console.error('MediaPipe init failed:', e);
                     this._mediapipeReady = false;
@@ -3627,13 +3644,131 @@ body {
                 }
             }
             
+            // Run ONE pose inference on `image` and return the results object (or null on
+            // timeout/failure). Calls are serialized: the next call waits until MediaPipe has
+            // fully finished the previous send (even one we gave up on), so a late result can
+            // never be delivered to the next caller's onResults handler (pose.onResults is a
+            // single global). The caller must have drawn `image` before calling.
+            runPose(image, timeoutMs = 4000) {
+                const run = () => new Promise((resolve) => {
+                    let settled = false;
+                    let sendP = Promise.resolve();
+                    const done = (r) => { if (!settled) { settled = true; clearTimeout(to); resolve({ result: r, sendP }); } };
+                    const to = setTimeout(() => {
+                        console.warn(`[pose] inference timed out after ${timeoutMs}ms`);
+                        // Consecutive-timeout streak: 3 in a row means the engine is wedged
+                        // (see _runProblem), not that one frame was slow.
+                        this._poseTimeoutStreak = (this._poseTimeoutStreak || 0) + 1;
+                        done(null);
+                    }, timeoutMs);
+                    this.pose.onResults((r) => { this._poseTimeoutStreak = 0; done(r); });
+                    // A send that THROWS also counts toward the stall streak: a dead WebGL
+                    // context fails instantly on every frame and would never hit the timeout.
+                    const failed = () => { if (!settled) this._poseTimeoutStreak = (this._poseTimeoutStreak || 0) + 1; done(null); };
+                    try { sendP = Promise.resolve(this.pose.send({ image })); }
+                    catch (e) { failed(); return; }
+                    sendP.then(() => done(null), failed); // no-op if onResults already fired
+                });
+                const job = (this._poseQueue || Promise.resolve()).then(run);
+                // Hold the queue until the send settles, capped so a wedged graph can't block forever.
+                this._poseQueue = job.then(j => Promise.race([
+                    j.sendP.catch(() => {}),
+                    new Promise(r => setTimeout(r, 15000))
+                ]), () => {});
+                return job.then(j => j.result, () => null);
+            }
+
+            // Clear MediaPipe's tracking state so the next pass starts clean. MediaPipe tracks
+            // from the previous frame's pose even with smoothLandmarks off, so the same frame
+            // gave different landmarks depending on what ran before (IMG_3086 address wrist x
+            // 0.30 vs 0.36), and a re-analysis started from wherever the last one ended.
+            // Called ONCE per capture pass, never per frame: reset() rebuilds the WebGL
+            // context, and per-frame resets exhausted WebGL after ~600 frames (shader compile
+            // failures, 3GB+ memory). Queued so it can't land in the middle of a send.
+            resetPoseState() {
+                const job = (this._poseQueue || Promise.resolve()).then(() => {
+                    try { if (this.pose && typeof this.pose.reset === 'function') this.pose.reset(); } catch (e) {}
+                });
+                this._poseQueue = job.catch(() => {});
+                return job.catch(() => {});
+            }
+
+            // Why the current analysis run should stop, or null if it's fine to continue.
+            // Checked inside every capture loop so a dead run can't grind on for minutes.
+            _runProblem() {
+                const run = this._activeRun;
+                if (!run || run.cancelled) return 'cancelled';
+                if (!this.video || this.video.error) return 'cancelled';
+                if ((this._poseTimeoutStreak || 0) >= 3) return 'pose-stalled';
+                return null;
+            }
+            _assertRunAlive() {
+                const p = this._runProblem();
+                if (p === 'pose-stalled') throw new Error('pose-stalled: The pose engine stopped responding.');
+                if (p) throw new Error('cancelled: analysis stopped');
+            }
+
+            // Download/compile the pose model and run the first (slow) inference once.
+            // Idempotent: returns the same promise; a failed warm-up can be retried.
+            warmUpPose() {
+                if (!this.pose) return Promise.resolve(false);
+                if (this._poseWarm) return this._poseWarm;
+                this._poseWarm = (async () => {
+                    const t0 = performance.now();
+                    if (typeof this.pose.initialize === 'function') {
+                        try { await this.pose.initialize(); } catch (e) { console.warn('[warmup] initialize() failed:', e); }
+                    }
+                    const c = document.createElement('canvas');
+                    c.width = 256; c.height = 256;
+                    const cx = c.getContext('2d');
+                    cx.fillStyle = '#7a7a7a'; cx.fillRect(0, 0, 256, 256);
+                    const r = await this.runPose(c, 30000);
+                    if (r === null) throw new Error('warm-up inference did not complete');
+                    console.log(`[warmup] pose engine ready in ${Math.round(performance.now() - t0)}ms`);
+                    return true;
+                })().catch((e) => { console.warn('[warmup] failed:', e); this._poseWarm = null; return false; });
+                return this._poseWarm;
+            }
+
+            // Wait until the uploaded clip is actually decodable before analysis touches it.
+            // A fresh upload can still be at readyState 0 (duration NaN, videoWidth 0) when
+            // Analyze is tapped — that run then scans nothing and errors; the retry works only
+            // because metadata has loaded by then.
+            async ensureVideoReady(video, timeoutMs = 8000) {
+                const ok = () => isFinite(video.duration) && video.duration > 0 && video.videoWidth > 0;
+                const enough = () => ok() && video.readyState >= 4; // HAVE_ENOUGH_DATA
+                if (!enough()) {
+                    const tWait = performance.now();
+                    await new Promise((resolve) => {
+                        const evs = ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'error'];
+                        const check = () => { if (enough() || video.error) cleanup(); };
+                        const cleanup = () => { clearTimeout(to); evs.forEach(e => video.removeEventListener(e, check)); resolve(); };
+                        const to = setTimeout(cleanup, timeoutMs);
+                        evs.forEach(e => video.addEventListener(e, check));
+                        check();
+                    });
+                    console.log(`[ready] waited ${Math.round(performance.now() - tWait)}ms for the clip (readyState ${video.readyState}, ${video.videoWidth}x${video.videoHeight}, ${(+video.duration).toFixed(2)}s)`);
+                }
+                try { video.pause(); } catch (e) {}
+                // Metadata + dimensions are the hard requirement; capture will buffer the rest
+                // (some mobile browsers never report HAVE_ENOUGH_DATA for a paused element).
+                if (!ok()) {
+                    throw new Error('video-not-ready: The video has not finished loading.');
+                }
+                if (video.readyState < 2) {
+                    console.warn(`[ready] proceeding at readyState ${video.readyState} after ${timeoutMs}ms`);
+                }
+            }
+
             // Safe video seek with timeout fallback
             safeSeek(videoEl, time, timeoutMs = 3000) {
                 return new Promise((resolve) => {
                     const target = Math.max(0, Math.min(time, videoEl.duration || time));
                     
-                    // If already at the target time (within 1ms), resolve immediately
-                    if (Math.abs(videoEl.currentTime - target) < 0.001) {
+                    // If already at the target time (within 1ms), resolve immediately. Not while a
+                    // seek is still pending: currentTime already reports the new target then, but
+                    // the frame on screen is still the old one.
+                    if (!videoEl.seeking && Math.abs(videoEl.currentTime - target) < 0.001) {
                         resolve();
                         return;
                     }
@@ -3793,11 +3928,14 @@ body {
                 this.uploadZone.style.display = 'none';
                 this.videoPreview.classList.add('visible');
                 this.analyzeBtn.disabled = false;
-                
+
                 this.video = this.previewVideo;
+                this.warmUpPose(); // no-op if already warm; restarts a failed warm-up
             }
             
             resetUpload() {
+                // Kill any analysis still running on the old clip
+                if (this._activeRun) this._activeRun.cancelled = true;
                 // Stop replay if playing
                 if (this.isPlaying) {
                     this.toggleReplay();
@@ -3853,13 +3991,25 @@ body {
             
             updateProgress(percent, status) {
                 this.progressFill.style.width = percent + '%';
+                const saRing = document.getElementById('saProgress');
+                if (saRing) saRing.style.strokeDashoffset = (389.6 * (1 - Math.max(0, Math.min(100, percent)) / 100)).toFixed(1);
                 this.progressPercent.textContent = Math.round(percent);
                 if (status) this.analyzingStatus.textContent = status;
             }
             
-            async startAnalysis() {
+            async startAnalysis(opts = {}) {
                 if (this._analyzing) return; // Prevent double-click
-                
+                // opts.retry is set ONLY by the internal one-shot retry below. Click handlers
+                // call startAnalysis() with no args, so every user-initiated run starts clean
+                // (previously _forceSeekScan could stay stuck on after a failed retry).
+                const isRetry = !!(opts && opts.retry === true);
+                let handedOff = false; // true when this call delegated to the retry run
+
+                if (!this.video) {
+                    this.showError('No video', 'Please choose a video first.');
+                    return;
+                }
+
                 // Check MediaPipe is ready
                 if (!this._mediapipeReady || !this.pose) {
                     this.showError('Pose Detection Not Ready', 
@@ -3869,13 +4019,21 @@ body {
                 
                 this._analyzing = true;
                 this.analyzeBtn.disabled = true;
-                // Reset the one-shot retry cap only for a genuinely NEW analysis (not the
-                // internal retry, which sets _forceSeekScan before re-calling startAnalysis).
-                if (!this._forceSeekScan) this._analysisRetried = false;
-                
-                this.showScreen('analyzing');
-                this.trackEvent('analyze_start', { club_type: this.clubType, camera_angle: this.cameraAngle });
-                this.updateProgress(0, 'Initializing pose detection');
+                try { this.video && this.video.pause(); } catch (e) {}
+                this._analysisRetried = isRetry;
+                this._forceSeekScan = isRetry;
+                // New run token: anything that should kill this run (new upload, video error)
+                // sets cancelled on it, and every capture loop checks it via _assertRunAlive().
+                if (this._activeRun) this._activeRun.cancelled = true;
+                const runToken = { cancelled: false };
+                this._activeRun = runToken;
+                this._poseTimeoutStreak = 0;
+
+                if (!isRetry) {
+                    this.showScreen('analyzing');
+                    this.trackEvent('analyze_start', { club_type: this.clubType, camera_angle: this.cameraAngle });
+                }
+                this.updateProgress(0, isRetry ? 'Refining analysis' : 'Initializing pose detection');
                 
                 // Abort any in-progress background caching
                 this._cachingAborted = true;
@@ -3895,19 +4053,30 @@ body {
                 }
                 
                 try {
+                    // Step 0: readiness gate — clip decodable, paused, dimensions known; and the
+                    // pose engine warm (normally already done at page load, so this is instant).
+                    this.updateProgress(2, 'Preparing video');
+                    await this.ensureVideoReady(this.video);
+                    if (!(await this.warmUpPose())) {
+                        console.warn('[warmup] engine not warm; continuing (per-frame timeouts apply)');
+                    }
+
                     // Step 1: Detect swing boundaries (scans whole video)
                     this.updateProgress(10, 'Finding swing in video');
                     const bounds = await this.detectSwingBoundaries();
-                    
+                    this._assertRunAlive();
+
                     // Step 1.5: Detect video frame rate
                     // Done AFTER boundary scan so getVideoPlaybackQuality has data
                     this._videoFps = await this.estimateVideoFps(this.video);
+                    this._assertRunAlive();
                     this.updateProgress(28, `Detected ${this._videoFps}fps`);
-                    
+
                     // Step 2: Extract frames with pose data
                     this.updateProgress(30, 'Detecting pose landmarks');
                     await this.extractFrames(bounds.start, bounds.end);
-                    
+                    this._assertRunAlive();
+
                     if (this.framesData.length < 5) {
                         throw new Error('framesData: Not enough usable frames extracted. Try better lighting or a cleaner background.');
                     }
@@ -3920,15 +4089,7 @@ body {
                     // broke upstream (not a genuine mis-pick). Retry the whole analysis ONCE,
                     // forcing the deterministic seek-scan capture so the retry can actually
                     // differ. `_analysisRetried` is a hard cap — it can never loop past one retry.
-                    if (this.keyFramesCollapsed() && !this._analysisRetried) {
-                        console.warn('[analysis] key positions collapsed — retrying once with seek-scan capture');
-                        this._analysisRetried = true;
-                        this._forceSeekScan = true;
-                        this._analyzing = false;
-                        this.analyzeBtn.disabled = false;
-                        return this.startAnalysis();
-                    }
-                    this._forceSeekScan = false;
+                    // (Throwing hands it to the catch below, which runs the silent one-shot retry.)
                     if (this.keyFramesCollapsed()) {
                         // Retry already used and it still collapsed → fail honestly, no garbage.
                         throw new Error('keyframe-collapse: Could not reliably find your swing positions. Try re-uploading, or use a fuller down-the-line clip with your whole body in frame.');
@@ -3974,12 +4135,46 @@ body {
                     }, 500);
                     
                 } catch (error) {
+                    const emsg = String((error && error.message) || error);
+                    // Cancelled (new upload or the video errored, which shows its own message):
+                    // stop quietly. No retry, no second error dialog.
+                    if (emsg.startsWith('cancelled') || runToken.cancelled) {
+                        console.warn('[analysis] run cancelled');
+                        if (this._activeRun === runToken) this.showScreen('upload');
+                        return;
+                    }
+                    // Wedged pose engine: rebuild it so the retry isn't talking to a dead graph.
+                    if (emsg.startsWith('pose-stalled')) {
+                        console.warn('[analysis] pose engine stalled; re-initializing');
+                        try { this.pose && this.pose.close && this.pose.close(); } catch (e) {}
+                        this._poseWarm = null;
+                        this.initMediaPipe();
+                    }
+                    // Silent one-shot retry with the deterministic seek-scan capture for ANY
+                    // detection-stage failure (collapse, "no pose", too few frames) — this is
+                    // exactly what the user's manual "Try Again" was doing. Not for a clip that
+                    // never loaded. Costs one extra pass only when the first attempt fails.
+                    if (!isRetry && !emsg.startsWith('video-not-ready')) {
+                        console.warn(`[analysis] attempt 1 failed (${emsg}) — retrying once with seek-scan capture`);
+                        handedOff = true;
+                        this._analyzing = false; // let the retry pass the double-click guard
+                        return this.startAnalysis({ retry: true });
+                    }
                     console.error('Analysis error:', error);
-                    
+
                     let title = 'Analysis Failed';
-                    let msg = error.message;
-                    
-                    if (error.message.includes('Pose') || error.message.includes('mediapipe') || error.message.includes('wasm')) {
+                    let msg = emsg;
+
+                    if (emsg.startsWith('keyframe-collapse')) {
+                        title = 'Couldn\'t Find Your Swing';
+                        msg = emsg.replace(/^keyframe-collapse:\s*/, '');
+                    } else if (emsg.startsWith('video-not-ready')) {
+                        title = 'Video Still Loading';
+                        msg = 'Your video hasn\'t finished loading yet. Give it a second and tap Try Again.\n\nIf it never loads, the format may not be supported in this browser. Try Chrome, or convert to MP4.';
+                    } else if (emsg.startsWith('pose-stalled')) {
+                        title = 'Pose Detection Stopped';
+                        msg = 'The pose engine stopped responding partway through. Refresh the page and try again.\n\nIf it keeps happening, close other tabs to free up memory.';
+                    } else if (error.message.includes('Pose') || error.message.includes('mediapipe') || error.message.includes('wasm')) {
                         title = 'Pose Detection Failed';
                         msg = 'The pose detection engine failed to load. This usually means a slow internet connection or your browser blocked the download.\n\nTry refreshing the page, or use Chrome for best compatibility.';
                     } else if (error.message.includes('No swing') || error.message.includes('poseData')) {
@@ -3993,8 +4188,12 @@ body {
                     this.showError(title, msg, true); // true = show retry button
                     this.showScreen('upload');
                 } finally {
-                    this._analyzing = false;
-                    this.analyzeBtn.disabled = false;
+                    // When handed off, the retry run owns these flags (its own finally resets them).
+                    if (!handedOff) {
+                        this._analyzing = false;
+                        this.analyzeBtn.disabled = false;
+                        this._forceSeekScan = false;
+                    }
                 }
             }
             
@@ -4012,16 +4211,29 @@ body {
                         const measured = await new Promise((resolve) => {
                             let count = 0;
                             let done = false;
+                            let handle = null;
                             const WARMUP = 3;   // skip the first few frames (decoder startup is irregular)
                             const NEEDED = WARMUP + 12; // then collect ~12 steady-state frames
-                            const settle = (val) => { if (!done) { done = true; resolve(val); } };
+                            // ONE exit path. Cancels the pending frame callback: previously a callback
+                            // left armed after the 2s safety fired would later pause/seek the video in
+                            // the MIDDLE of extraction (and of the next analysis).
+                            let safety = null;
+                            const settle = (val) => {
+                                if (done) return;
+                                done = true;
+                                clearTimeout(safety);
+                                if (handle !== null && typeof video.cancelVideoFrameCallback === 'function') {
+                                    try { video.cancelVideoFrameCallback(handle); } catch (e) {}
+                                }
+                                try { video.pause(); } catch (e) {}
+                                resolve(val);
+                            };
                             const cb = (now, metadata) => {
+                                if (done) return;
                                 count++;
                                 // Ignore startup frames; their timing is unreliable and reads too low
                                 if (count > WARMUP) times.push(metadata.mediaTime);
                                 if (count >= NEEDED) {
-                                    video.pause();
-                                    video.currentTime = savedTime;
                                     const diffs = [];
                                     for (let i = 1; i < times.length; i++) {
                                         const d = times[i] - times[i-1];
@@ -4038,14 +4250,17 @@ body {
                                         settle(null);
                                     }
                                 } else {
-                                    video.requestVideoFrameCallback(cb);
+                                    handle = video.requestVideoFrameCallback(cb);
                                 }
                             };
                             video.currentTime = 0;
-                            video.requestVideoFrameCallback(cb);
+                            handle = video.requestVideoFrameCallback(cb);
                             video.play().catch(() => settle(null));
-                            setTimeout(() => { video.pause(); video.currentTime = savedTime; settle(null); }, 2000);
+                            safety = setTimeout(() => settle(null), 2000);
                         });
+                        // Restore position with an AWAITED seek so nothing downstream reads a
+                        // frame while this seek is still landing.
+                        try { await this.safeSeek(video, savedTime); } catch (e) {}
                         
                         if (measured && measured >= 12 && measured <= 300) {
                             const common = [24, 25, 30, 48, 50, 60, 120, 240];
@@ -4085,7 +4300,7 @@ body {
                 // for velocity curves regardless of source fps
                 const scanFps = 30;
                 const duration = video.duration;
-                const poseData = [];
+                let poseData = [];
                 
                 // Quick scan at 30fps. Use ONE reusable canvas sized to match the
                 // extraction pass, so the landmarks we cache here are good enough to
@@ -4111,13 +4326,26 @@ body {
                 
                 // Per-frame work shared by both capture paths: run pose on whatever frame the
                 // video is currently showing (at media time t) and record it.
-                const processCapturedFrame = async (t) => {
-                    const result = await new Promise(resolve => {
-                        this.pose.onResults(resolve);
-                        scanCtx.drawImage(video, 0, 0, scanW, scanH);
-                        this.pose.send({image: scanCanvas});
-                    });
-                    if (result.poseLandmarks) {
+                // Prime the graph on a REAL frame at the REAL canvas size (the page-load warm-up
+                // used a blank canvas, which never runs the landmark model). The first inference
+                // is discarded; the second measures the device's true per-frame cost, which sets
+                // the per-frame timeout below.
+                try { await this.safeSeek(video, 0); } catch (e) {}
+                await this.resetPoseState();
+                scanCtx.drawImage(video, 0, 0, scanW, scanH);
+                await this.runPose(scanCanvas, 20000);
+                const tPrime = performance.now();
+                await this.runPose(scanCanvas, 8000);
+                const inferMs = performance.now() - tPrime;
+                const POSE_TIMEOUT = Math.round(Math.min(8000, Math.max(2500, inferMs * 8)));
+                const attempted = []; // media times we ran pose on (pose found or not)
+
+                const processCapturedFrame = async (t, alreadyDrawn = false) => {
+                    if (this._runProblem()) return; // dead run: skip the inference, loops will stop
+                    if (!alreadyDrawn) scanCtx.drawImage(video, 0, 0, scanW, scanH);
+                    const result = await this.runPose(scanCanvas, POSE_TIMEOUT);
+                    attempted.push(t);
+                    if (result && result.poseLandmarks) {
                         const lw = result.poseLandmarks[this.KEYPOINTS.LEFT_WRIST];
                         const rw = result.poseLandmarks[this.KEYPOINTS.RIGHT_WRIST];
                         const wristVis = Math.min(lw.visibility || 0, rw.visibility || 0);
@@ -4152,61 +4380,134 @@ body {
                 // Playback is SLOWED so pose inference keeps up (no skipped frames), and frames
                 // are gated to ~scanFps by their true media time so a 60fps clip doesn't double
                 // the work. Falls back to seeking if rVFC isn't available. ──
+                // ADAPTIVE PLAY-THROUGH. The old fixed 0.4x assumed fast inference; a slower
+                // device (or the cold first inference) silently dropped every frame presented
+                // while pose was busy, which on run 1 ate the start of the clip. The rate is now
+                // set from the primer's MEASURED per-frame cost so each kept frame has ~2x
+                // headroom. (Pausing on every frame and calling play() again was benchmarked
+                // and rejected: Chromium resumes with skipped frames, so it was both slower and
+                // lossier.) Too slow a device for even 0.1x goes straight to seek-scan.
                 const canPlayCapture = (typeof video.requestVideoFrameCallback === 'function') && !this._forceSeekScan;
+                // Primer cost covers pose only; add drawImage/decode margin.
+                const perFrameMs = inferMs + 15;
+                const playRate = Math.min(0.5, (1000 / scanFps) / (perFrameMs * 2));
+                const playable = canPlayCapture && playRate >= 0.1;
+                if (canPlayCapture && !playable) {
+                    console.log(`[cap] inference ~${inferMs|0}ms is too slow for play-through (rate ${playRate.toFixed(3)}); using seek-scan`);
+                }
                 let playCaptureOk = false;
-                if (canPlayCapture) {
+                const tCap = performance.now();
+                if (playable) {
                     const prevRate = video.playbackRate;
                     const prevMuted = video.muted;
                     const prevTime = video.currentTime;
+                    const prevLoop = video.loop;
+                    // Turn loop OFF: with loop on, 'ended' never fires.
+                    video.loop = false;
                     video.muted = true;
-                    video.playbackRate = 0.4; // slow enough that pose keeps up at up to ~60fps
+                    video.playbackRate = playRate;
                     const minGap = (1/scanFps) - 0.004; // keep ~scanFps frames by media time
-                    let lastKept = -Infinity;
+                    let lastKept = 0;
+                    let lastSeen = 0;
+                    video.pause();
                     try { await this.safeSeek(video, 0); } catch (e) {}
+                    await processCapturedFrame(0); // frame 0 = the seeked frame (already painted)
+                    let inflight = Promise.resolve();
                     await new Promise((resolve) => {
                         let done = false;
-                        const finish = () => { if (!done) { done = true; video.pause(); resolve(); } };
-                        const onFrame = async (now, meta) => {
-                            const t = meta.mediaTime;
-                            if (t >= lastKept + minGap) {
-                                lastKept = t;
-                                await processCapturedFrame(t);
-                            }
-                            if (!done && !video.ended && video.currentTime < duration - 1e-3) {
-                                video.requestVideoFrameCallback(onFrame);
-                            } else {
+                        let lastProgress = performance.now();
+                        const finish = () => {
+                            if (done) return;
+                            done = true;
+                            clearInterval(watchdog);
+                            video.removeEventListener('ended', finish);
+                            video.pause();
+                            resolve();
+                        };
+                        // Stall watchdog (instead of a fixed wall-clock budget)
+                        const watchdog = setInterval(() => {
+                            if (performance.now() - lastProgress > POSE_TIMEOUT + 4000) {
+                                console.warn('[cap] play-through stalled; stopping capture');
                                 finish();
                             }
+                        }, 500);
+                        const onFrame = (now, meta) => {
+                            if (done) return;
+                            if (this._runProblem()) { finish(); return; }
+                            lastProgress = performance.now();
+                            const t = meta.mediaTime;
+                            if (t + 1e-3 < lastSeen) { finish(); return; } // wrapped past end
+                            lastSeen = t;
+                            const next = () => {
+                                if (done) return;
+                                if (video.ended || video.currentTime >= duration - 1e-3) finish();
+                                else video.requestVideoFrameCallback(onFrame);
+                            };
+                            if (t >= lastKept + minGap) {
+                                lastKept = t;
+                                scanCtx.drawImage(video, 0, 0, scanW, scanH); // exact presented frame
+                                inflight = processCapturedFrame(t, true).then(next);
+                            } else {
+                                next();
+                            }
                         };
-                        video.addEventListener('ended', finish, { once: true });
+                        video.addEventListener('ended', finish);
                         video.requestVideoFrameCallback(onFrame);
                         video.play().catch(() => finish());
-                        // Safety: never hang longer than the slowed playthrough needs
-                        setTimeout(finish, (duration / 0.4) * 1000 + 5000);
                     });
+                    await inflight; // the last kept frame must land before we judge coverage
+                    this._assertRunAlive();
                     video.playbackRate = prevRate;
                     video.muted = prevMuted;
+                    video.loop = prevLoop;
                     try { await this.safeSeek(video, prevTime); } catch (e) {}
-                    // Did the play-through actually capture a full set of frames? On some
-                    // environments (e.g. file:// URLs, blocked autoplay, stalled playback) it
-                    // can under-capture, which would starve detection and collapse the positions.
-                    // Require at least half the expected frames; otherwise fall back to seeking.
-                    const expected = Math.max(12, duration * scanFps * 0.5);
-                    playCaptureOk = this._scanFrameCache.length >= expected;
+                    // PRE-FLIGHT COVERAGE CHECK (judged on frames ATTEMPTED, not frames with a
+                    // pose, so a golfer briefly out of frame doesn't count as a capture failure).
+                    // Must start at the clip start, reach the clip end, and have no hole longer
+                    // than ~4 scan frames (one isolated hole is harmless; a lost backswing is not). Any miss → transparent seek-scan BEFORE detection.
+                    attempted.sort((a, b) => a - b);
+                    let maxGap = 0;
+                    for (let i = 1; i < attempted.length; i++) maxGap = Math.max(maxGap, attempted[i] - attempted[i-1]);
+                    const first = attempted.length ? attempted[0] : Infinity;
+                    const last = attempted.length ? attempted[attempted.length - 1] : -Infinity;
+                    playCaptureOk = attempted.length >= 8 && first <= 0.12 && last >= duration - 0.2 && maxGap <= 0.135; // ≤ ~4 scan frames
+                    console.log(`[cap] play-through @${playRate.toFixed(2)}x: ${attempted.length} frames (${this._scanFrameCache.length} with pose), span ${first.toFixed(3)}–${last.toFixed(3)}s of ${duration.toFixed(3)}s, max gap ${(maxGap*1000)|0}ms, ${Math.round(performance.now() - tCap)}ms, infer ~${inferMs|0}ms → ${playCaptureOk ? 'OK' : 'FALLBACK to seek-scan'}`);
                     if (!playCaptureOk) {
-                        console.warn(`[swing] play-through captured only ${this._scanFrameCache.length} frames (expected ~${Math.round(duration*scanFps)}); falling back to seek scan.`);
                         poseData.length = 0;
                         this._scanFrameCache.length = 0;
+                        attempted.length = 0;
                     }
                 }
                 if (!playCaptureOk) {
-                    // Seek-based scan: used when rVFC is unavailable OR play-through under-captured.
+                    // Seek-based scan: rVFC unavailable, device too slow, the retry, OR play-through under-covered.
+                    try { video.pause(); } catch (e) {}
+                    await this.resetPoseState();
+                    const tSeek = performance.now();
                     for (let t = 0; t < duration; t += 1/scanFps) {
+                        this._assertRunAlive();
                         await this.safeSeek(video, t);
                         await processCapturedFrame(t);
                     }
+                    this._assertRunAlive();
+                    console.log(`[cap] seek-scan: ${attempted.length} frames (${this._scanFrameCache.length} with pose), ${Math.round(performance.now() - tSeek)}ms`);
                 }
                 
+                if (poseData.length < 10) {
+                    throw new Error('Could not detect pose in video');
+                }
+                
+                // GUARANTEE MONOTONIC TIME ORDER: async capture can leave frames out of order
+                // or duplicated; velocity, replay and impact-adjust all assume ascending time.
+                const dedupeByTime = (arr) => {
+                    arr.sort((a, b) => a.time - b.time);
+                    const out = [];
+                    for (const d of arr) {
+                        if (out.length === 0 || d.time - out[out.length - 1].time > 1e-4) out.push(d);
+                    }
+                    return out;
+                };
+                poseData = dedupeByTime(poseData);
+                this._scanFrameCache = dedupeByTime(this._scanFrameCache);
                 if (poseData.length < 10) {
                     throw new Error('Could not detect pose in video');
                 }
@@ -4250,10 +4551,18 @@ body {
 
                 // Address baseline = hands-down height during setup (median of the first ~0.5s,
                 // robust to a single bad early frame).
+                // BODY SCALE: frame-fraction thresholds below were tuned with the torso (shoulder-mid
+                // to hip-mid) at ~0.16 of frame height. Scale them with the golfer's size in frame.
+                const torsoLens = this._scanFrameCache.filter(f => f.quality >= 0.5).map(f => {
+                    const L = f.landmarks;
+                    return Math.hypot((L[11].x + L[12].x) / 2 - (L[23].x + L[24].x) / 2,
+                                      (L[11].y + L[12].y) / 2 - (L[23].y + L[24].y) / 2);
+                }).sort((a, b) => a - b);
+                const S = torsoLens.length ? Math.max(0.25, torsoLens[Math.floor(torsoLens.length / 2)] / 0.16) : 1;
                 const earlyN = Math.min(poseData.length, Math.max(5, Math.floor(scanFps * 0.5)));
                 const earlyYs = poseData.slice(0, earlyN).map(d => d.wristY).sort((a, b) => a - b);
-                const addressBaseline = earlyYs[Math.floor(earlyYs.length / 2)];
-                const liftMargin = 0.05;
+                let addressBaseline = earlyYs[Math.floor(earlyYs.length / 2)];
+                const liftMargin = 0.05 * S;
 
                 // Per-frame hand SPEED (median-filtered) — distinguishes a still setup from the
                 // start of the takeaway far better than hand height alone, because the hands
@@ -4268,8 +4577,8 @@ body {
                 });
                 const medSpeed = handSpeed.map((_, i) => medianOf(handSpeed, i, 1));
                 const peakSpeed = Math.max(...medSpeed, 0.001);
-                const stillThr = Math.max(0.0035, peakSpeed * 0.10); // "not moving" (tolerates a gentle waggle)
-                const moveThr  = Math.max(0.007, peakSpeed * 0.20);   // "takeaway underway"
+                const stillThr = Math.max(0.0035 * S, peakSpeed * 0.05); // "not moving" (0.10 let address land 2-5 frames into a slow takeaway)
+                const moveThr  = Math.max(0.007 * S, peakSpeed * 0.20);   // "takeaway underway"
 
                 // Takeaway start: first frame where hand motion becomes sustained
                 let takeawayStart = -1;
@@ -4284,30 +4593,48 @@ body {
                     if (takeawayStart < 0) takeawayStart = Math.floor(poseData.length * 0.15);
                 }
 
-                // Return: hands come back down to ~address level after the top (≈ impact zone)
-                let returnIdx = poseData.length - 1;
-                for (let i = takeawayStart + 3; i < poseData.length; i++) {
-                    if (sWristY[i] >= addressBaseline - liftMargin) { returnIdx = i; break; }
+                // Address baseline from the frames just BEFORE the takeaway. The first 0.5s of the clip
+                // already contains the backswing on a tightly trimmed clip (IMG_4085/4091/3086), which
+                // lifted the baseline and broke the top/impact stop rules. (returnIdx was unused: removed.)
+                {
+                    const pre = sWristY.slice(Math.max(0, takeawayStart - earlyN), Math.max(1, takeawayStart)).slice().sort((a, b) => a - b);
+                    addressBaseline = pre[Math.floor(pre.length / 2)];
                 }
 
                 // TOP = hands HIGHEST (min wristY) between the takeaway and the return
+                // TOP: NOT ceiling-ed by returnIdx (a noisy frame can trip it early and collapse
+                // top+impact). Stop once hands clearly come back down toward address.
                 let topIdx = takeawayStart;
                 let minTopY = Infinity;
-                for (let i = takeawayStart; i <= returnIdx; i++) {
+                for (let i = takeawayStart; i < poseData.length; i++) {
                     if (sWristY[i] < minTopY) { minTopY = sWristY[i]; topIdx = i; }
+                    // Stop once the hands have dropped back HALF of their rise, and only after they
+                    // actually rose. The old test (within 0.08 of address) was already true right after
+                    // the takeaway, so any non-monotonic frame there ended the search (IMG_3086, IMG_3094).
+                    const rise = addressBaseline - minTopY;
+                    if (i > topIdx + 1 && rise > 0.08 * S && sWristY[i] - minTopY > 0.5 * rise) break;
                 }
 
                 // IMPACT = hands LOWEST (max wristY) after the top, through the return zone
-                const impactEnd = Math.min(poseData.length - 1, returnIdx + Math.floor(scanFps * 0.1));
-                let impactIdx = returnIdx;
+                // Independent of returnIdx: search after the top until hands rise into follow-through.
+                let impactIdx = topIdx;
                 let maxImpactY = -Infinity;
-                for (let i = topIdx + 1; i <= impactEnd; i++) {
+                for (let i = topIdx + 1; i < poseData.length; i++) {
                     if (sWristY[i] > maxImpactY) { maxImpactY = sWristY[i]; impactIdx = i; }
+                    if (i > impactIdx + 1 && sWristY[i] < maxImpactY - 0.10 * S) break;
                 }
 
                 // ADDRESS = the last SUSTAINED-STILL frame before the takeaway begins. The hands
                 // barely move in position at the start of the takeaway, so we use stillness:
                 // address is the last frame where this frame AND the one before it are both quiet.
+                // Waggle guard: the real takeaway starts the CONTINUOUS hands-raised run that ends at
+                // the top; walk back from there to where hand motion began (tolerating a 1-frame lull).
+                {
+                    let k = topIdx;
+                    while (k > takeawayStart && sWristY[k-1] < addressBaseline - liftMargin) k--;
+                    while (k > takeawayStart && Math.max(medSpeed[k-1], medSpeed[Math.max(0, k-2)]) >= stillThr) k--;
+                    takeawayStart = k;
+                }
                 let addressIdx = Math.max(0, takeawayStart - 1);
                 for (let i = takeawayStart - 1; i >= 1; i--) {
                     if (medSpeed[i] < stillThr && medSpeed[i-1] < stillThr) { addressIdx = i; break; }
@@ -4315,7 +4642,7 @@ body {
 
                 // Sanity: address hands must be clearly LOWER than top hands (hands travel from
                 // down at setup to up at the top). If not, detection collapsed — flag it.
-                if (poseData[addressIdx].wristY - poseData[topIdx].wristY < 0.10) {
+                if (poseData[addressIdx].wristY - poseData[topIdx].wristY < 0.128 * S) { // 0.8 torso
                     console.warn('[swing] address/top may have collapsed — hands not clearly separated (clip may start mid-swing or pose was lost).');
                 }
                 
@@ -4399,6 +4726,8 @@ body {
                             });
                         }
                     }
+                    this.framesData.sort((a, b) => a.timestamp - b.timestamp);
+                    this.framesData.forEach((f, i) => { f.frameNumber = i; });
                     if (this.framesData.length >= 8) {
                         console.log(`Frames reused from boundary scan: ${this.framesData.length} (skipped 2nd pose pass)`);
                         this._extractMethod = 'reused';
@@ -4432,16 +4761,15 @@ body {
                     this.KEYPOINTS.LEFT_WRIST, this.KEYPOINTS.RIGHT_WRIST
                 ];
                 
+                await this.resetPoseState();
                 for (let t = startTime; t <= endTime; t += 1/fps) {
+                    this._assertRunAlive();
                     await this.safeSeek(this.video, t);
                     
-                    const result = await new Promise(resolve => {
-                        this.pose.onResults(resolve);
-                        poseCtx.drawImage(video, 0, 0, poseW, poseH);
-                        this.pose.send({image: poseCanvas});
-                    });
-                    
-                    if (result.poseLandmarks) {
+                    poseCtx.drawImage(video, 0, 0, poseW, poseH);
+                    const result = await this.runPose(poseCanvas, 8000);
+
+                    if (result && result.poseLandmarks) {
                         // Compute quality score: average visibility of critical landmarks
                         const criticalVis = criticalIndices.map(i => result.poseLandmarks[i].visibility || 0);
                         const quality = criticalVis.reduce((a, b) => a + b, 0) / criticalVis.length;
@@ -4660,20 +4988,25 @@ body {
                 let minShoulderWidth = Infinity, maxShoulderWidth = 0;
                 let minHipWidth = Infinity, maxHipWidth = 0;
                 
+                const WIDTH_VIS_MIN = 0.5;
                 for (const frame of this.framesData) {
-                    const sw = dist2D(
-                        frame.landmarks[this.KEYPOINTS.LEFT_SHOULDER],
-                        frame.landmarks[this.KEYPOINTS.RIGHT_SHOULDER]
-                    );
-                    const hw = dist2D(
-                        frame.landmarks[this.KEYPOINTS.LEFT_HIP],
-                        frame.landmarks[this.KEYPOINTS.RIGHT_HIP]
-                    );
-                    if (sw > maxShoulderWidth) maxShoulderWidth = sw;
-                    if (sw < minShoulderWidth) minShoulderWidth = sw;
-                    if (hw > maxHipWidth) maxHipWidth = hw;
-                    if (hw < minHipWidth) minHipWidth = hw;
+                    const ls = frame.landmarks[this.KEYPOINTS.LEFT_SHOULDER];
+                    const rs = frame.landmarks[this.KEYPOINTS.RIGHT_SHOULDER];
+                    const lh = frame.landmarks[this.KEYPOINTS.LEFT_HIP];
+                    const rh = frame.landmarks[this.KEYPOINTS.RIGHT_HIP];
+                    if (Math.min(ls.visibility ?? 0, rs.visibility ?? 0) >= WIDTH_VIS_MIN) {
+                        const sw = dist2D(ls, rs);
+                        if (sw > maxShoulderWidth) maxShoulderWidth = sw;
+                        if (sw < minShoulderWidth) minShoulderWidth = sw;
+                    }
+                    if (Math.min(lh.visibility ?? 0, rh.visibility ?? 0) >= WIDTH_VIS_MIN) {
+                        const hw = dist2D(lh, rh);
+                        if (hw > maxHipWidth) maxHipWidth = hw;
+                        if (hw < minHipWidth) minHipWidth = hw;
+                    }
                 }
+                if (!isFinite(minShoulderWidth) || maxShoulderWidth <= 0) { minShoulderWidth = maxShoulderWidth = 1; }
+                if (!isFinite(minHipWidth) || maxHipWidth <= 0) { minHipWidth = maxHipWidth = 1; }
                 
                 const shoulderConfidence = minVis(
                     addressLm[this.KEYPOINTS.LEFT_SHOULDER], addressLm[this.KEYPOINTS.RIGHT_SHOULDER],
@@ -4795,6 +5128,9 @@ body {
                 // Smooth scoring helper — closer to ideal = higher score
                 // Returns 0-1 based on distance from ideal value
                 const smoothScore = (value, ideal, tolerance) => {
+                    // A missing metric (tempo '--', an undetected angle) earns no points
+                    // instead of turning the whole score into NaN.
+                    if (typeof value !== 'number' || !isFinite(value)) return 0;
                     const diff = Math.abs(value - ideal);
                     if (diff <= tolerance) return 1;
                     if (diff >= tolerance * 3) return 0;
@@ -6502,17 +6838,19 @@ body {
                     const hipY = (parseFloat(kf.address.landmarks[`${leadSide}Hip`]?.y) + parseFloat(kf.address.landmarks[`${trailSide}Hip`]?.y)) / 2;
                     const kneeY = (parseFloat(kf.address.landmarks[`${leadSide}Knee`]?.y) + parseFloat(kf.address.landmarks[`${trailSide}Knee`]?.y)) / 2;
                     const ankleY = (parseFloat(kf.address.landmarks[`${leadSide}Ankle`]?.y) + parseFloat(kf.address.landmarks[`${trailSide}Ankle`]?.y)) / 2;
-                    if (noseY && hipY && kneeY && ankleY) {
+                    const bodyOrdered = noseY && hipY && kneeY && ankleY
+                        && ankleY > hipY && hipY > noseY && ankleY > kneeY;
+                    if (bodyOrdered) {
                         // Hip hinge: how much the torso tilts forward
                         const torsoLength = hipY - noseY;
-                        const legLength = ankleY - hipY;
+                        const legLength = Math.max(ankleY - hipY, 0.01);
                         const hingeRatio = torsoLength / legLength;
                         if (hingeRatio < 0.35) obs.push('Standing too upright at address — not enough hip hinge. This forces a steep, arms-dominated swing. Bend from the hips (not the waist) until your arms hang naturally');
                         else if (hingeRatio > 0.65) obs.push('Too much forward bend at address — hunching over the ball restricts rotation and causes inconsistent contact. Stand taller and let your arms hang comfortably');
                         
                         // Knee flex
                         const kneeBend = ankleY - kneeY;
-                        const hipToAnkle = ankleY - hipY;
+                        const hipToAnkle = Math.max(ankleY - hipY, 0.01);
                         const kneeFlexRatio = kneeBend / hipToAnkle;
                         if (kneeFlexRatio > 0.58) obs.push('Knees are too straight at address — you want a slight athletic flex, like you are about to sit on a barstool. Straight legs restrict hip rotation');
                         else if (kneeFlexRatio < 0.42) obs.push('Excessive knee bend at address — squatting too much lowers the swing arc and causes fat contact. Just a slight athletic flex is enough');
@@ -7390,7 +7728,11 @@ Keep your total response under 280 words. Be real — they want coaching, not co
                 
                 this.impactOffset += step;
                 
-                const newIdx = Math.max(0, Math.min(
+                // Impact can never move to or before the top: that made the downswing time
+                // zero or negative, tempo '--', and the score NaN.
+                const topIdx = this.framesData.indexOf(this.keyFrames.top);
+                const minIdx = topIdx >= 0 ? Math.min(topIdx + 1, this.framesData.length - 1) : 0;
+                const newIdx = Math.max(minIdx, Math.min(
                     this.framesData.length - 1,
                     this.originalImpactIdx + this.impactOffset
                 ));

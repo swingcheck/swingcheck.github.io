@@ -39,6 +39,36 @@
 
 ---
 
+## 2026-12-14 — Reset MediaPipe once per pass, not per frame
+
+**What prompted this:** Same clip still gave slightly different key positions run to run, and re-analyzing
+a clip right after it failed was more likely to fail than analyzing it fresh.
+
+**Options I weighed:**
+- Keep tuning detection thresholds until they tolerate the wobble
+- Find out whether the pose numbers themselves were repeatable
+
+**What I found:** They weren't. Running the same frames three ways (fresh, again, and after priming on the
+last frame of the clip) gave different landmarks each time. MediaPipe tracks from the previous frame's pose
+even with smoothLandmarks off, so my June entry ("smoothing off makes each frame independent") was wrong.
+Calling pose.reset() before each inference made all passes bit-identical. Threshold tuning would have been
+fitting noise.
+
+**Then the obvious fix broke something else:** reset() tears down and rebuilds MediaPipe's WebGL context.
+Doing it every frame worked for one clip, but around 600 frames in, the browser ran out of WebGL resources,
+every inference failed instantly, and Chrome hit 3GB+ and was killed. On a phone that's a crash.
+
+**Decision:** Reset once at the start of each capture pass (boundary scan, seek-scan fallback, extraction).
+That stops one run's leftover state from leaking into the next (the back-to-back failure on IMG_3086) without
+the per-frame cost. It is not fully deterministic: back-to-back runs of IMG_4087 still differed by 2 frames at
+the top, so some state still builds up inside a pass. Also made instant send failures count toward the stall
+breaker, since a dead WebGL context never trips a timeout.
+
+**Would revisit if:** the 1-2 frame wobble matters for a user. The real fix is moving to the MediaPipe Tasks
+API (PoseLandmarker) in IMAGE mode, which is stateless by design. Bigger change, so it gets its own branch.
+
+---
+
 ## 2026-06-23 — Deterministic frame capture: play through, don't seek
 
 **What prompted this:** After the address fix, the same clip still gave slightly different key positions
